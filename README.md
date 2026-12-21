@@ -77,7 +77,7 @@ For a non-YouTube video mpv shows *Not a YouTube video*.
 
 ```
 # Program used to open the page. Empty = system default:
-# Linux/BSD: xdg-open, Windows: explorer, macOS: open
+# Linux/BSD: xdg-open, Windows: rundll32 url.dll,FileProtocolHandler, macOS: open
 opener=
 # A specific browser:
 #opener=firefox

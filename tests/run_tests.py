@@ -37,7 +37,7 @@ CASES = [
     ("other site: no metadata, ID not valid for YouTube", "Other site without metadata [x1y2z3w4v5d].mkv", None),
 ]
 
-EXPECTED_DEFAULT = {"win32": "explorer", "darwin": "open"}.get(sys.platform, "xdg-open")
+EXPECTED_DEFAULT = {"win32": "rundll32 url.dll,FileProtocolHandler", "darwin": "open"}.get(sys.platform, "xdg-open")
 
 
 def run_case(tmp, name, rel, expected):

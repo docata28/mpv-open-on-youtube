@@ -15,7 +15,8 @@
 --
 -- Options (script-opts/open_on_youtube.conf or --script-opts=open_on_youtube-opener=...):
 --   opener   program used to open the page; empty = system default
---            (Linux/BSD: xdg-open, Windows: explorer, macOS: open).
+--            (Linux/BSD: xdg-open, Windows: rundll32 url.dll,FileProtocolHandler,
+--            macOS: open).
 --            A plain command (firefox) or a JSON array with arguments
 --            (["flatpak", "run", "org.mozilla.firefox"]); the URL is appended.
 
@@ -95,21 +96,32 @@ local function platform()
     return "linux"
 end
 
-local DEFAULT_OPENER = ({windows = "explorer", darwin = "open"})[platform()] or "xdg-open"
+-- Windows: not explorer.exe, which reads "=" in "watch?v=" as its own syntax and
+-- opens the Documents folder instead of the browser
+local DEFAULT_OPENER = ({
+    windows = {"rundll32", "url.dll,FileProtocolHandler"},
+    darwin = {"open"},
+})[platform()] or {"xdg-open"}
+
+local function default_opener()
+    local copy = {}
+    for i, v in ipairs(DEFAULT_OPENER) do copy[i] = v end
+    return copy
+end
 
 local function opener_args()
     local o = options.opener
-    if o == nil or o:match("^%s*$") then return {DEFAULT_OPENER} end
+    if o == nil or o:match("^%s*$") then return default_opener() end
     if o:match("^%s*%[") then
         local list = utils.parse_json(o)
         if type(list) == "table" and #list > 0 then return list end
-        mp.msg.error("opener: invalid JSON array, using " .. DEFAULT_OPENER)
-        return {DEFAULT_OPENER}
+        mp.msg.error("opener: invalid JSON array, using " .. table.concat(DEFAULT_OPENER, " "))
+        return default_opener()
     end
     return {o}
 end
 
-mp.msg.verbose("default opener: " .. DEFAULT_OPENER)
+mp.msg.verbose("default opener: " .. table.concat(DEFAULT_OPENER, " "))
 
 local current_url = nil
 
