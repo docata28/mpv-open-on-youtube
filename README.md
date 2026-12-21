@@ -91,9 +91,9 @@ The browser is started detached, so closing mpv does not close it.
 
 | System  | Status |
 |---------|--------|
-| Linux   | tested by hand (KDE Plasma, Firefox) and automated tests |
-| Windows | automated tests |
-| macOS   | automated tests only (official mpv build, Intel runner) – reports from real Macs are welcome |
+| Linux   | tested by hand (mpv 0.42.0, KDE Plasma, Firefox) and automated tests (Ubuntu package) |
+| Windows | automated tests (latest shinchiro build) |
+| macOS   | automated tests only (official mpv 0.42.0 build, macOS 15 Intel) – reports from real Macs are welcome |
 
 The [automated tests](tests/run_tests.py) run mpv on Linux, macOS and Windows
 (GitHub Actions) with small test videos and a fake browser that records the
