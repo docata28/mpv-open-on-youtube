@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-26-intel, windows-latest]
+        os: [ubuntu-latest, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -26,9 +26,23 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends mpv
 
-      - name: Install mpv (macOS)
+      - name: Install mpv (macOS, official mpv build)
         if: runner.os == 'macOS'
-        run: brew install mpv
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          arch=$([ "$(uname -m)" = arm64 ] && echo arm || echo intel)
+          ver=$(sw_vers -productVersion | cut -d. -f1)
+          dir="$RUNNER_TEMP/mpv"
+          mkdir -p "$dir" && cd "$dir"
+          gh release download --repo mpv-player/mpv --pattern "mpv-v*-macos-${ver}-${arch}.zip" \
+            || gh release download --repo mpv-player/mpv --pattern "mpv-v*-macos-15-${arch}.zip"
+          ls -l
+          unzip -q ./*.zip
+          for t in ./*.tar.gz; do [ -e "$t" ] && tar xzf "$t"; done
+          bin=$(find "$dir" -path '*mpv.app/Contents/MacOS/mpv' -type f | head -1)
+          echo "mpv binary: $bin"
+          dirname "$bin" >> "$GITHUB_PATH"
 
       - name: Install mpv (Windows, shinchiro build)
         if: runner.os == 'Windows'

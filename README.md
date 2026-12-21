@@ -93,7 +93,7 @@ The browser is started detached, so closing mpv does not close it.
 |---------|--------|
 | Linux   | tested by hand (KDE Plasma, Firefox) and automated tests |
 | Windows | automated tests |
-| macOS   | automated tests only – reports from real Macs are welcome |
+| macOS   | automated tests only (official mpv build, Intel runner) – reports from real Macs are welcome |
 
 The [automated tests](tests/run_tests.py) run mpv on Linux, macOS and Windows
 (GitHub Actions) with small test videos and a fake browser that records the
@@ -108,6 +108,12 @@ and that the right page is opened. To run them locally: `python tests/run_tests.
 ```
 python3 tools/build_icon.py path/to/uosc_icons.otf fonts/uosc_yt_icon.otf
 ```
+
+## See also
+
+- [docata28/thumbfast](https://github.com/docata28/thumbfast) – a fork of
+  thumbfast with instant YouTube thumbnails on the uosc timeline (YouTube
+  storyboards first, then sharp frames).
 
 ## License
 
