@@ -28,7 +28,10 @@ CASES = [
     # (description, file, expected page or None)
     ("yt-dlp file name with a YouTube ID", "Some video [dQw4w9WgXcQ].mkv", YT + "dQw4w9WgXcQ"),
     ("YouTube address in metadata (purl)", "downloaded.mkv", YT + "jNQXAC9IVRw"),
-    ("YouTube short address in the path", "youtu.be/dQw4w9WgXcQ.mkv", YT + "dQw4w9WgXcQ"),
+    ("stream: youtu.be address", "https://youtu.be/dQw4w9WgXcQ?si=abc", YT + "dQw4w9WgXcQ"),
+    ("stream: YouTube Shorts address", "https://www.youtube.com/shorts/jNQXAC9IVRw", YT + "jNQXAC9IVRw"),
+    ("stream: watch address in a playlist", "https://www.youtube.com/watch?list=PL1&v=dQw4w9WgXcQ&t=30s", YT + "dQw4w9WgXcQ"),
+    ("stream: other site", "https://vimeo.com/76979871", None),
     ("plain local file", "plain video.mkv", None),
     ("other site: address in metadata, ID-like name", "Other site with metadata [abcdefghijk].mkv", None),
     ("other site: no metadata, ID not valid for YouTube", "Other site without metadata [x1y2z3w4v5d].mkv", None),
@@ -41,10 +44,12 @@ def run_case(tmp, name, rel, expected):
     result_file = Path(tmp) / f"result-{name}.json"
     opened_file = Path(tmp) / f"opened-{name}.json"
     log_file = Path(tmp) / f"mpv-{name}.log"
-    env = dict(os.environ, OOY_TEST_RESULT=str(result_file), OOY_TEST_OPENED=str(opened_file))
+    env = dict(os.environ, OOY_TEST_RESULT=str(result_file), OOY_TEST_OPENED=str(opened_file),
+               OOY_TEST_STREAM=str(MEDIA / "plain video.mkv"))
     opener = json.dumps([sys.executable, str(FAKE)])
-    media = (MEDIA / rel).as_posix()   # forward slashes on every system
-    cmd = [MPV, "--no-config", "--vo=null", "--ao=null", "--pause", "--idle=no",
+    # web addresses are played from a local file by test_helper.lua (no network)
+    media = rel if rel.startswith("http") else str(MEDIA / rel)
+    cmd = [MPV, "--no-config", "--ytdl=no", "--vo=null", "--ao=null", "--pause", "--idle=no",
            f"--script={SCRIPT}", f"--script={HELPER}",
            f"--script-opts-append=open_on_youtube-opener={opener}",
            f"--log-file={log_file}", media]
@@ -92,6 +97,9 @@ def main():
             if errors:
                 failed += 1
                 print(f"FAIL  {desc} ({rel})")
+                if os.environ.get("GITHUB_ACTIONS"):
+                    # shown as an annotation on the run page and in the API
+                    print(f"::error title={sys.platform}: {desc}::" + "; ".join(errors))
                 for e in errors:
                     print(f"        - {e}")
                 if log_file.exists():
