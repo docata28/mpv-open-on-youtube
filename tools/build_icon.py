@@ -42,7 +42,10 @@ def at_x(p, d, x):
     return add(p, mul(d, (x - p[0]) / d[0]))
 
 
-def letter_y(pen, x1=144, x2=219, top=304, joint=250, bottom=208):
+# Y and T leave a lot of empty space below their arms, so the gap between them
+# (24 units) is smaller than the one between H and Q (42), and the letters are a
+# bit wider to keep the text about as wide as "HQ".
+def letter_y(pen, x1=146, x2=228, top=304, joint=250, bottom=208):
     cx = (x1 + x2) / 2
     p1, p2, j = (x1, top), (x2, top), (cx, joint)
     d1 = unit((j[0] - p1[0], j[1] - p1[1]))         # left arm, down-right
@@ -68,7 +71,7 @@ def letter_y(pen, x1=144, x2=219, top=304, joint=250, bottom=208):
     pen.closePath()
 
 
-def letter_t(pen, x1=293, x2=368, top=304, cx=331, bottom=208):
+def letter_t(pen, x1=284, x2=366, top=304, cx=325, bottom=208):
     pen.moveTo((x1, top - R))
     quarter(pen, (x1, top), (0, -1), (-1, 0)); quarter(pen, (x1, top), (-1, 0), (0, 1))
     pen.lineTo((x2, top + R))
