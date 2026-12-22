@@ -112,8 +112,8 @@ python3 tools/build_icon.py path/to/uosc_icons.otf fonts/uosc_yt_icon.otf
 ## See also
 
 - [docata28/thumbfast](https://github.com/docata28/thumbfast) – a fork of
-  thumbfast with instant YouTube thumbnails on the uosc timeline (YouTube
-  storyboards first, then sharp frames).
+  thumbfast with instant YouTube thumbnails on the uosc timeline (YouTube's
+  own storyboards, like on youtube.com).
 
 ## License
 
